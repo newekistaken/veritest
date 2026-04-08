@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veri Yapıları Vize Sınavı - Test Uygulaması</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-container {
+            margin: 30px 0;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+            color: #721c24;
+            font-weight: 600;
+        }
+
+        .answer-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .answer-feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+            display: block;
+        }
+
+        .answer-feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+            display: block;
+        }
+
+        .answer-feedback strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 17px;
+        }
+
+        .answer-feedback .correct-answer {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            margin-top: 35px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            min-width: 120px;
+        }
+
+        .btn-prev {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #5a6268;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-prev:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-next {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .btn-submit {
+            background: #28a745;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 18px;
+            display: none;
+        }
+
+        .btn-submit:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results-score {
+            font-size: 48px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .results-text {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .score-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .btn-restart {
+            background: #667eea;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-restart:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .buttons-container {
+                flex-direction: column;
+            }
+
+            .btn-next {
+                margin-left: 0;
+            }
+        }
+
+        .test-finished {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #155724;
+            font-weight: 600;
+            display: none;
+        }
+
+        .test-finished.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Veri Yapıları Vize Sınavı</h1>
+            <p>Çoktan Seçmeli Test (100 Soru)</p>
+        </div>
+
+        <div class="progress-info">
+            <span id="questionInfo">Soru 1 / 100</span>
+            <span id="scoreInfo">Doğru: 0</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div id="testContainer">
+            <div class="test-finished" id="testFinished">
+                ✓ Testi bitirdiniz! Tüm soruları cevapladınız.
+            </div>
+
+            <div class="question-container">
+                <div class="question-number" id="questionNum">Soru 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="answer-feedback" id="answerFeedback"></div>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <h2>🎉 Test Tamamlandı!</h2>
+            <div class="results-score" id="finalScore"></div>
+            <div class="results-text" id="resultMessage"></div>
+            <div class="score-details" id="scoreDetails"></div>
+            <button class="btn-restart" onclick="location.reload()">Testi Yeniden Başlat</button>
+        </div>
+
+        <div class="buttons-container">
+            <button class="btn-prev" id="prevBtn" onclick="previousQuestion()">← Önceki</button>
+            <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Sonraki →</button>
+            <button class="btn-submit" id="submitBtn" onclick="finishTest()">Testi Bitir</button>
+        </div>
+    </div>
+
+    <script>
+        // Soru Bankası - 100 soru
+        const questions = [
+            // Big O Notation ve Complexity (10 soru)
+            {
+                id: 1,
+                question: "Bir algoritmanın zaman karmaşıklığı O(n²) olarak verilmiştir. n=1000 için kaç işlem yapılır?",
+                options: [
+                    { text: "1.000.000", correct: true },
+                    { text: "10.000", correct: false },
+                    { text: "1000", correct: false },
+                    { text: "100.000", correct: false },
+                    { text: "2.000.000", correct: false }
+                ],
+                correctAnswer: "1.000.000",
+                explanation: "O(n²) kompleksitede n=1000 için işlem sayısı 1000² = 1.000.000'dur."
+            },
+            {
+                id: 2,
+                question: "Aşağıdakilerden hangisi O(log n) karmaşıklığına sahip bir algoritça örneğidir?",
+                options: [
+                    { text: "İkili Arama (Binary Search)", correct: true },
+                    { text: "Doğrusal Arama (Linear Search)", correct: false },
+                    { text: "Kabarcık Sıralama (Bubble Sort)", correct: false },
+                    { text: "Dışarıdan Birleştirme (Merge Sort)" , correct: false },
+                    { text: "Hızlı Sıralama (Quick Sort)", correct: false }
+                ],
+                correctAnswer: "İkili Arama (Binary Search)",
+                explanation: "Binary Search, sıralanmış bir dizide O(log n) zaman karmaşıklığında çalışır."
+            },
+            {
+                id: 3,
+                question: "Hangi zaman karmaşıklığı daha iyidir? O(n log n) mi yoksa O(n²) mi?",
+                options: [
+                    { text: "O(n log n)", correct: true },
+                    { text: "O(n²)", correct: false },
+                    { text: "İkisi de eşit", correct: false },
+                    { text: "Durum değişkenlere bağlı", correct: false },
+                    { text: "Veri türüne bağlı", correct: false }
+                ],
+                correctAnswer: "O(n log n)",
+                explanation: "O(n log n), O(n²)'den daha hızlıdır çünkü büyük n değerleri için log n, n'den çok daha küçüktür."
+            },
+            {
+                id: 4,
+                question: "Sabit zaman O(1) karmaşıklığı neyi temsil eder?",
+                options: [
+                    { text: "İşlem sayısı giriş boyutundan bağımsız", correct: true },
+                    { text: "İşlem sayısı n ile orantılı", correct: false },
+                    { text: "İşlem sayısı n² ile orantılı", correct: false },
+                    { text: "İşlem sayısı 2^n ile orantılı", correct: false },
+                    { text: "İşlem sayısı log n ile orantılı", correct: false }
+                ],
+                correctAnswer: "İşlem sayısı giriş boyutundan bağımsız",
+                explanation: "O(1) karmaşıklığı, algoritmanın her zaman aynı sabit sürede çalıştığı anlamına gelir."
+            },
+            {
+                id: 5,
+                question: "Aşağıdaki karmaşıklık sıralaması hangisi doğrudur?",
+                options: [
+                    { text: "O(1) < O(n) < O(n²) < O(2^n)", correct: true },
+                    { text: "O(n) < O(1) < O(n²) < O(2^n)", correct: false },
+                    { text: "O(2^n) < O(n²) < O(n) < O(1)", correct: false },
+                    { text: "O(n²) < O(n) < O(1) < O(2^n)", correct: false },
+                    { text: "O(1) < O(2^n) < O(n) < O(n²)", correct: false }
+                ],
+                correctAnswer: "O(1) < O(n) < O(n²) < O(2^n)",
+                explanation: "Sabit < doğrusal < kare < üstel sıralaması geçerlidir."
+            },
+            {
+                id: 6,
+                question: "En kötü durum (worst case) zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "Algoritmanın maksimum işlem yapabileceği durum", correct: true },
+                    { text: "Algoritmanın minimum işlem yapabileceği durum", correct: false },
+                    { text: "Ortalama işlem sayısı", correct: false },
+                    { text: "En iyi performans sırasında yapılan işlem sayısı", correct: false },
+                    { text: "Algoritmanın hiç çalışmadığı durum", correct: false }
+                ],
+                correctAnswer: "Algoritmanın maksimum işlem yapabileceği durum",
+                explanation: "Worst case, verilen boyuttaki herhangi bir girdi için maksimum işlem yapılan durumdur."
+            },
+            {
+                id: 7,
+                question: "Uzay karmaşıklığı (space complexity) neyi ölçer?",
+                options: [
+                    { text: "Algoritmanın kullandığı bellek miktarı", correct: true },
+                    { text: "Algoritmanın çalışma süresi", correct: false },
+                    { text: "Algoritmanın CPU kullanımı", correct: false },
+                    { text: "Algoritmanın çıktı boyutu", correct: false },
+                    { text: "Algoritmanın döngü sayısı", correct: false }
+                ],
+                correctAnswer: "Algoritmanın kullandığı bellek miktarı",
+                explanation: "Space complexity, bir algoritmanın çalışması için gereken bellek miktarını ölçer."
+            },
+            {
+                id: 8,
+                question: "Master Theorem ağırlıklı olarak neyi çözmek için kullanılır?",
+                options: [
+                    { text: "Böl ve fethet algoritmaların zaman karmaşıklığı", correct: true },
+                    { text: "Dinamik programlama problemleri", correct: false },
+                    { text: "Greedy algoritmaları", correct: false },
+                    { text: "Grafik algoritmaları", correct: false },
+                    { text: "Sıralama algoritmaları", correct: false }
+                ],
+                correctAnswer: "Böl ve fethet algoritmaların zaman karmaşıklığı",
+                explanation: "Master Theorem, böl ve fethet (divide and conquer) algoritmaların zaman karmaşıklığını belirler."
+            },
+            {
+                id: 9,
+                question: "Omega (Ω) notasyonu neyi temsil eder?",
+                options: [
+                    { text: "En iyi durum alt sınırı", correct: true },
+                    { text: "En kötü durum üst sınırı", correct: false },
+                    { text: "Ortalama durum", correct: false },
+                    { text: "Tam zaman karmaşıklığı", correct: false },
+                    { text: "Uzay karmaşıklığı", correct: false }
+                ],
+                correctAnswer: "En iyi durum alt sınırı",
+                explanation: "Omega (Ω) notasyonu, algoritmanın en iyi durumdaki performansının alt sınırını temsil eder."
+            },
+            {
+                id: 10,
+                question: "Theta (Θ) notasyonu ne anlama gelir?",
+                options: [
+                    { text: "Tam zaman karmaşıklığı (üst ve alt sınır aynı)", correct: true },
+                    { text: "Sadece en kötü durum", correct: false },
+                    { text: "Sadece en iyi durum", correct: false },
+                    { text: "Ortalama zaman", correct: false },
+                    { text: "Uzay karmaşıklığı", correct: false }
+                ],
+                correctAnswer: "Tam zaman karmaşıklığı (üst ve alt sınır aynı)",
+                explanation: "Theta (Θ) notasyonu, algoritmanın üst ve alt sınırının aynı olduğu tam zaman karmaşıklığını temsil eder."
+            },
+
+            // Diziler (10 soru)
+            {
+                id: 11,
+                question: "Dizilerin (Arrays) temel avantajı nedir?",
+                options: [
+                    { text: "Sabit zamanda (O(1)) herhangi bir elemana erişim", correct: true },
+                    { text: "Dinamik boyut değişikliği", correct: false },
+                    { text: "Düşük bellek kullanımı", correct: false },
+                    { text: "Hızlı ekleme ve silme işlemi", correct: false },
+                    { text: "Sınırsız eleman tutabilir", correct: false }
+                ],
+                correctAnswer: "Sabit zamanda (O(1)) herhangi bir elemana erişim",
+                explanation: "Dizilerde indeks ile O(1) zamanda herhangi bir elemana doğrudan erişilebilir."
+            },
+            {
+                id: 12,
+                question: "Dinamik dizilerde (Dynamic Arrays) kapasite artırıldığında bellek nasıl yönetilir?",
+                options: [
+                    { text: "Yeni büyüklükte dizi oluşturulup veriler kopyalanır", correct: true },
+                    { text: "Diskin bir kısmı kullanılır", correct: false },
+                    { text: "Bellek otomatik olarak iki katına çıkar", correct: false },
+                    { text: "Eski veriler silinir", correct: false },
+                    { text: "Hiçbir şey yapılmaz", correct: false }
+                ],
+                correctAnswer: "Yeni büyüklükte dizi oluşturulup veriler kopyalanır",
+                explanation: "Dinamik dizilerde kapasite dolunca, genellikle yeni dizi oluşturulur ve veriler taşınır."
+            },
+            {
+                id: 13,
+                question: "Bir dizi de 0 indeksinden başlanan sistemde, 5. eleman hangi indekste bulunur?",
+                options: [
+                    { text: "4", correct: true },
+                    { text: "5", correct: false },
+                    { text: "6", correct: false },
+                    { text: "3", correct: false },
+                    { text: "7", correct: false }
+                ],
+                correctAnswer: "4",
+                explanation: "0-indexed sistemde 5. eleman 4. indekstedir: 0, 1, 2, 3, (4)."
+            },
+            {
+                id: 14,
+                question: "İkiye katlamalı (doubling) dinamik dizi yönetiminde, n eleman ekleme için zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "Amortize O(1)", correct: true },
+                    { text: "Amortize O(n)", correct: false },
+                    { text: "O(n log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(log n)", correct: false }
+                ],
+                correctAnswer: "Amortize O(1)",
+                explanation: "İkiye katlamalı yönetimde her bir ekleme amortize O(1) zamanda gerçekleşir."
+            },
+            {
+                id: 15,
+                question: "2D dizi (matris) bellek konumlandırması hangi şekilde yapılır?",
+                options: [
+                    { text: "1D bellek alanında satır veya sütun başına ardışık olarak", correct: true },
+                    { text: "Tamamen rastgele yerleştirilir", correct: false },
+                    { text: "Hiyerarşik ağaç yapısında", correct: false },
+                    { text: "Hash table'da depolanır", correct: false },
+                    { text: "Bağlantılı liste olarak depolanır", correct: false }
+                ],
+                correctAnswer: "1D bellek alanında satır veya sütun başına ardışık olarak",
+                explanation: "2D diziler bellek de 1 boyutlu olarak row-major veya column-major düzende depolanır."
+            },
+            {
+                id: 16,
+                question: "Sıralanmış bir dizi de bir öğe aramak için hangi yöntem en hızlıdır?",
+                options: [
+                    { text: "İkili Arama (Binary Search) - O(log n)", correct: true },
+                    { text: "Doğrusal Arama (Linear Search) - O(n)", correct: false },
+                    { text: "Hash Tablosu - O(1)", correct: false },
+                    { text: "Interpolation Search - O(log log n)", correct: false },
+                    { text: "İlk elemandan başla - O(1)", correct: false }
+                ],
+                correctAnswer: "İkili Arama (Binary Search) - O(log n)",
+                explanation: "Sıralanmış dizi için Binary Search O(log n) ile en hızlı seçenektir."
+            },
+            {
+                id: 17,
+                question: "Dizi boyutunda hafızanın iki katı ne kadar bellekten tasarruf sağlanır?",
+                options: [
+                    { text: "% 25 tasarruf", correct: true },
+                    { text: "% 50 tasarruf", correct: false },
+                    { text: "% 75 tasarruf", correct: false },
+                    { text: "% 10 tasarruf", correct: false },
+                    { text: "Tasarruf yoktur", correct: false }
+                ],
+                correctAnswer: "% 25 tasarruf",
+                explanation: "Dizi boyutu n/2'ye indirirlerse, bellekten %25 tasarruf sağlanır (n/2 kapasiteli dizi)."
+            },
+            {
+                id: 18,
+                question: "Bir dizi sonunda eleman ekleme işleminin zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(1)", correct: true },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(2^n)", correct: false }
+                ],
+                correctAnswer: "O(1)",
+                explanation: "Dizi sonunda eleman ekleme O(1) zamanda yapılır."
+            },
+            {
+                id: 19,
+                question: "Dizi ortasından eleman silme işleminin zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(n)", correct: true },
+                    { text: "O(1)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n log n)", correct: false }
+                ],
+                correctAnswer: "O(n)",
+                explanation: "Dizi ortasından silme sonra kalan elemanları kaydırmak gerekir, bu O(n) işlemdir."
+            },
+            {
+                id: 20,
+                question: "Çok boyutlu diziler bellekte nasıl temsil edilir?",
+                options: [
+                    { text: "Tek boyutlu dizi olarak doğrusal şekilde", correct: true },
+                    { text: "Ağaç yapısında", correct: false },
+                    { text: "Grafik olarak", correct: false },
+                    { text: "Hash tablosu olarak", correct: false },
+                    { text: "Bağlantılı liste olarak", correct: false }
+                ],
+                correctAnswer: "Tek boyutlu dizi olarak doğrusal şekilde",
+                explanation: "Çok boyutlu diziler bellekte sunduğu indeksleme ile tek boyutlu diziye dönüştürülür."
+            },
+
+            // Bağlantılı Listeler (10 soru)
+            {
+                id: 21,
+                question: "Bağlantılı liste (Linked List) nedir?",
+                options: [
+                    { text: "Her düğüm veri ve sonraki düğüm referansı içeren dinamik yapı", correct: true },
+                    { text: "Sabit boyutlu dizi", correct: false },
+                    { text: "Ağaç veri yapısı", correct: false },
+                    { text: "Hash tablosu", correct: false },
+                    { text: "Grafik yapısı", correct: false }
+                ],
+                correctAnswer: "Her düğüm veri ve sonraki düğüm referansı içeren dinamik yapı",
+                explanation: "Bağlantılı liste, düğümlerden oluşan ve her düğüm veriyle sonraki düğüme referans taşıyan yapıdır."
+            },
+            {
+                id: 22,
+                question: "Tek yönlü bağlantılı liste (Singly Linked List) de başa eleman ekleme kaç işlem alır?",
+                options: [
+                    { text: "O(1)", correct: true },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n log n)", correct: false }
+                ],
+                correctAnswer: "O(1)",
+                explanation: "Başa eleman ekleme sadece yeni düğümü oluşturup head referansını güncellemekdir - O(1)."
+            },
+            {
+                id: 23,
+                question: "Bağlantılı liste de orta kısımdaki elemana erişim kaç işlem alır?",
+                options: [
+                    { text: "O(n)", correct: true },
+                    { text: "O(1)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(2^n)", correct: false }
+                ],
+                correctAnswer: "O(n)",
+                explanation: "Bağlantılı listede herhangi bir elemana erişmek için baştan sırasıyla gezilmesi gerekir - O(n)."
+            },
+            {
+                id: 24,
+                question: "Çift yönlü bağlantılı liste (Doubly Linked List) avantajı nedir?",
+                options: [
+                    { text: "Önceki ve sonraki düğümlere erişim mümkün", correct: true },
+                    { text: "Daha az bellek kullanır", correct: false },
+                    { text: "Daha hızlı arama", correct: false },
+                    { text: "Daha küçük boyut", correct: false },
+                    { text: "O(1) zamanda sıralama", correct: false }
+                ],
+                correctAnswer: "Önceki ve sonraki düğümlere erişim mümkün",
+                explanation: "Doubly Linked List, hem başa hem sona doğru gezinmeyi mümkün kılar."
+            },
+            {
+                id: 25,
+                question: "Dönersel bağlantılı liste (Circular Linked List) nedir?",
+                options: [
+                    { text: "Son düğümün başa referans tuttuğu yapı", correct: true },
+                    { text: "Ağaç yapısı", correct: false },
+                    { text: "Dizi yapısı", correct: false },
+                    { text: "Grafik yapısı", correct: false },
+                    { text: "Hash tablosu", correct: false }
+                ],
+                correctAnswer: "Son düğümün başa referans tuttuğu yapı",
+                explanation: "Circular Linked List'te son düğüm hiçbir şeye referans tutmaz, başa döngü oluşturur."
+            },
+            {
+                id: 26,
+                question: "Bağlantılı listede belirli bir konuma eleman ekleme kaç işlem alır?",
+                options: [
+                    { text: "O(n) - kayma yoksa O(1) hes", correct: true },
+                    { text: "O(1)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n log n)", correct: false }
+                ],
+                correctAnswer: "O(n) - kayma yoksa O(1) hes",
+                explanation: "Konula erişmek O(n), ancak o konuma eleman ekleme O(1)'dir - toplam O(n)."
+            },
+            {
+                id: 27,
+                question: "Bağlantılı listeler dizi ile karşılaştırıldığında ne avantaj sağlar?",
+                options: [
+                    { text: "Dinamik bellek kullanımı ve kolay ekleme/silme", correct: true },
+                    { text: "Sabit zaman indekslemesi", correct: false },
+                    { text: "Daha hızlı arama", correct: false },
+                    { text: "Daha az bellek", correct: false },
+                    { text: "Paralel işleme", correct: false }
+                ],
+                correctAnswer: "Dinamik bellek kullanımı ve kolay ekleme/silme",
+                explanation: "Linked List'ler dinamik boyut ve O(1) ekleme/silme (konuma erişebilirsek) sağlar."
+            },
+            {
+                id: 28,
+                question: "Bağlantılı listede bellek fragmantasyonu sorunu var mı?",
+                options: [
+                    { text: "Evet, bellek dağınık olabilir", correct: true },
+                    { text: "Hayır, hiçbir sorun yoktur", correct: false },
+                    { text: "Sadece dizilerde var", correct: false },
+                    { text: "Hiçbir zaman sorun olmaz", correct: false },
+                    { text: "Yalnızca çift yönlü listede", correct: false }
+                ],
+                correctAnswer: "Evet, bellek dağınık olabilir",
+                explanation: "Linked List düğümleri bellek de dağınık yer alır, cache verimliliğini azaltır."
+            },
+            {
+                id: 29,
+                question: "Bağlantılı liste de n düğümleri silmek için ortalama kaç işlem gerekir?",
+                options: [
+                    { text: "O(n)", correct: true },
+                    { text: "O(1)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(2^n)", correct: false }
+                ],
+                correctAnswer: "O(n)",
+                explanation: "n düğümü silmek, her biri O(1) olan n işlem gerekir - toplam O(n)."
+            },
+            {
+                id: 30,
+                question: "Bağlantılı listede 'çöp toplama' (garbage collection) gerekli midir?",
+                options: [
+                    { text: "Evet, silinen düğümlerin belleği serbest bırakılmalı", correct: true },
+                    { text: "Hayır, otomatik serbestleşir", correct: false },
+                    { text: "Yalnızca C'de gerekli", correct: false },
+                    { text: "Hiçbir zaman gerekli değil", correct: false },
+                    { text: "Sadece pil sistemlerinde", correct: false }
+                ],
+                correctAnswer: "Evet, silinen düğümlerin belleği serbest bırakılmalı",
+                explanation: "Manuel yönetim kullanan dillerde silinen düğümlerin belleği de serbest bırakılmalı."
+            },
+
+            // Yığın (Stack) (10 soru)
+            {
+                id: 31,
+                question: "Yığın (Stack) veri yapısı hangi prensibi takip eder?",
+                options: [
+                    { text: "LIFO (Son Giren İlk Çıkar)", correct: true },
+                    { text: "FIFO (İlk Giren İlk Çıkar)", correct: false },
+                    { text: "LILO (Son Giren Son Çıkar)", correct: false },
+                    { text: "Rastgele sıra", correct: false },
+                    { text: "Öncelik sırası", correct: false }
+                ],
+                correctAnswer: "LIFO (Son Giren İlk Çıkar)",
+                explanation: "Stack, LIFO prensibine göre çalışır - son eklenen eleman ilk çıkar."
+            },
+            {
+                id: 32,
+                question: "Stack'e eleman ekleme işlemi ne ad ile bilinir?",
+                options: [
+                    { text: "Push", correct: true },
+                    { text: "Pop", correct: false },
+                    { text: "Peek", correct: false },
+                    { text: "Enqueue", correct: false },
+                    { text: "Dequeue", correct: false }
+                ],
+                correctAnswer: "Push",
+                explanation: "Stack'e eleman ekleme işlemi 'push' adı verilen operasyondur."
+            },
+            {
+                id: 33,
+                question: "Stack'ten eleman çıkarma işlemi ne ad ile bilinir?",
+                options: [
+                    { text: "Pop", correct: true },
+                    { text: "Push", correct: false },
+                    { text: "Peek", correct: false },
+                    { text: "Pull", correct: false },
+                    { text: "Remove", correct: false }
+                ],
+                correctAnswer: "Pop",
+                explanation: "Stack'ten eleman çıkarma işlemi 'pop' adı verilen operasyondur."
+            },
+            {
+                id: 34,
+                question: "Parantez eşleştirme problemi hangi veri yapısıyla çözmek kolaydır?",
+                options: [
+                    { text: "Stack", correct: true },
+                    { text: "Queue", correct: false },
+                    { text: "Dizi", correct: false },
+                    { text: "Ağaç", correct: false },
+                    { text: "Grafik", correct: false }
+                ],
+                correctAnswer: "Stack",
+                explanation: "Parantez eşleştirmesi Stack kullanarak açılan parantezleri kapatılanlarla kontrol ederek yapılır."
+            },
+            {
+                id: 35,
+                question: "İnfix (Infix) gösterimini Postfix (Postfix) gösterimine çevirmek için hangi veri yapısı kullanılır?",
+                options: [
+                    { text: "Stack", correct: true },
+                    { text: "Queue", correct: false },
+                    { text: "Hash Table", correct: false },
+                    { text: "Ağaç", correct: false },
+                    { text: "Grafik", correct: false }
+                ],
+                correctAnswer: "Stack",
+                explanation: "Infix to Postfix dönüşümü Stack kullanılan Shunting Yard algoritmasıyla yapılır."
+            },
+            {
+                id: 36,
+                question: "Push ve Pop işlemlerinin zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(1)", correct: true },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n log n)", correct: false }
+                ],
+                correctAnswer: "O(1)",
+                explanation: "Push ve Pop işlemleri sadece tepedeki elemanla ilişkili olduğu için O(1) işlemdir."
+            },
+            {
+                id: 37,
+                question: "Stack'in boş olup olmadığını kontrol etmek için hangi operasyon kullanılır?",
+                options: [
+                    { text: "isEmpty()", correct: true },
+                    { text: "size()", correct: false },
+                    { text: "top()", correct: false },
+                    { text: "peek()", correct: false },
+                    { text: "check()", correct: false }
+                ],
+                correctAnswer: "isEmpty()",
+                explanation: "Stack'in boş olup olmadığını isEmpty() metodu kontrol eder."
+            },
+            {
+                id: 38,
+                question: "Fonksiyon çağrıları ve returns yönetimi hangi veri yapısıyla sağlanır?",
+                options: [
+                    { text: "Call Stack (Yığın)", correct: true },
+                    { text: "Queue", correct: false },
+                    { text: "Dizi", correct: false },
+                    { text: "Linked List", correct: false },
+                    { text: "Hash Table", correct: false }
+                ],
+                correctAnswer: "Call Stack (Yığın)",
+                explanation: "CPU'nun fonksiyon çağrıları ve dönüşleri yönetmek için Call Stack kullanır."
+            },
+            {
+                id: 39,
+                question: "Denge kontrolü (HTML tag matching) problemi çözmek için hangi stack işlemi kullanılır?",
+                options: [
+                    { text: "Opening tag'ı push, closing tag'ı kontrol et", correct: true },
+                    { text: "Tüm tag'ları push et", correct: false },
+                    { text: "Tag'ları değiştir", correct: false },
+                    { text: "Dış döngü kullan", correct: false },
+                    { text: "Hash table kullan", correct: false }
+                ],
+                correctAnswer: "Opening tag'ı push, closing tag'ı kontrol et",
+                explanation: "HTML tag'larını eşleştirmek için opening tag'lar push edilir, closing'de kontrol edilir."
+            },
+            {
+                id: 40,
+                question: "Stack overflow nedir?",
+                options: [
+                    { text: "Stack'in maksimum kapasitesini aşması", correct: true },
+                    { text: "Stack'in boş olması", correct: false },
+                    { text: "İnternet bağlantı sorunu", correct: false },
+                    { text: "Bellek sızıntısı", correct: false },
+                    { text: "CPU hatasıdır", correct: false }
+                ],
+                correctAnswer: "Stack'in maksimum kapasitesini aşması",
+                explanation: "Stack overflow, sınırlı bellek alanına sahip stack'e çok fazla eleman push edilmesidir."
+            },
+
+            // Kuyruk (Queue) (10 soru)
+            {
+                id: 41,
+                question: "Kuyruk (Queue) veri yapısı hangi prensibi takip eder?",
+                options: [
+                    { text: "FIFO (İlk Giren İlk Çıkar)", correct: true },
+                    { text: "LIFO (Son Giren İlk Çıkar)", correct: false },
+                    { text: "Rastgele sıra", correct: false },
+                    { text: "Öncelik sırası", correct: false },
+                    { text: "LILO (Son Giren Son Çıkar)", correct: false }
+                ],
+                correctAnswer: "FIFO (İlk Giren İlk Çıkar)",
+                explanation: "Queue, FIFO prensibine göre çalışır - ilk eklenen eleman ilk çıkar."
+            },
+            {
+                id: 42,
+                question: "Queue'ya eleman ekleme işlemi ne ad ile bilinir?",
+                options: [
+                    { text: "Enqueue", correct: true },
+                    { text: "Dequeue", correct: false },
+                    { text: "Push", correct: false },
+                    { text: "Peek", correct: false },
+                    { text: "Add", correct: false }
+                ],
+                correctAnswer: "Enqueue",
+                explanation: "Queue'ya eleman ekleme işlemi 'enqueue' adı verilen operasyondur."
+            },
+            {
+                id: 43,
+                question: "Queue'dan eleman çıkarma işlemi ne ad ile bilinir?",
+                options: [
+                    { text: "Dequeue", correct: true },
+                    { text: "Enqueue", correct: false },
+                    { text: "Pop", correct: false },
+                    { text: "Remove", correct: false },
+                    { text: "Delete", correct: false }
+                ],
+                correctAnswer: "Dequeue",
+                explanation: "Queue'dan eleman çıkarma işlemi 'dequeue' adı verilen operasyondur."
+            },
+            {
+                id: 44,
+                question: "Dönersel kuyruk (Circular Queue) nedir?",
+                options: [
+                    { text: "Son kısım başa bağlandığı kuyruk yapısı", correct: true },
+                    { text: "Normal kuyruk yapısı", correct: false },
+                    { text: "İlk kısım sona bağlanan yapı", correct: false },
+                    { text: "Ağaç yapısı", correct: false },
+                    { text: "Yığın yapısı", correct: false }
+                ],
+                correctAnswer: "Son kısım başa bağlandığı kuyruk yapısı",
+                explanation: "Circular Queue, sonun başa bağlandığı kuyruk olup belleği daha verimli kullanır."
+            },
+            {
+                id: 45,
+                question: "Enqueue ve Dequeue işlemlerinin zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(1)", correct: true },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n log n)", correct: false }
+                ],
+                correctAnswer: "O(1)",
+                explanation: "Queue'da enqueue ve dequeue işlemleri O(1) zamanda yapılır."
+            },
+            {
+                id: 46,
+                question: "İşletim sistemi'nde CPU görevlendirmesi hangi veri yapısı kullanır?",
+                options: [
+                    { text: "Ready Queue (Kuyruk)", correct: true },
+                    { text: "Stack", correct: false },
+                    { text: "Hash Table", correct: false },
+                    { text: "Ağaç", correct: false },
+                    { text: "Grafik", correct: false }
+                ],
+                correctAnswer: "Ready Queue (Kuyruk)",
+                explanation: "İşletim sistemi prosesleri Queue yapısı kullanarak CPU'ya görevlendirir."
+            },
+            {
+                id: 47,
+                question: "Öncelik Kuyrağı (Priority Queue) ne işleme yarar?",
+                options: [
+                    { text: "Elemanlara öncelik seviyesine göre işlem", correct: true },
+                    { text: "Tüm elemanları aynı sırada işle", correct: false },
+                    { text: "Rastgele sırada işle", correct: false },
+                    { text: "Büyükten küçüğe sırala", correct: false },
+                    { text: "Erkene alan çıkmasını sağla", correct: false }
+                ],
+                correctAnswer: "Elemanlara öncelik seviyesine göre işlem",
+                explanation: "Priority Queue, elemanları öncelik seviyeleri dikkate alarak işler."
+            },
+            {
+                id: 48,
+                question: "Deque (Double Ended Queue) de hangi işlemler yapılabilir?",
+                options: [
+                    { text: "Her iki ucundan eleman ekleme ve çıkarma", correct: true },
+                    { text: "Sadece bir ucundan", correct: false },
+                    { text: "Rastgele pozisyondan", correct: false },
+                    { text: "Ortadan", correct: false },
+                    { text: "Hiçbir işlem yapılamaz", correct: false }
+                ],
+                correctAnswer: "Her iki ucundan eleman ekleme ve çıkarma",
+                explanation: "Deque, her iki ucundan enqueue ve dequeue işlemi yapılabilir esnek yapıdır."
+            },
+            {
+                id: 49,
+                question: "Grafik BFS (Breadth First Search) traversal'ı hangi veri yapısı kullanır?",
+                options: [
+                    { text: "Queue", correct: true },
+                    { text: "Stack", correct: false },
+                    { text: "Priority Queue", correct: false },
+                    { text: "Hash Table", correct: false },
+                    { text: "Deque", correct: false }
+                ],
+                correctAnswer: "Queue",
+                explanation: "BFS algoritması grafiklerde Queue veri yapısı kullanarak seviye seviye gezint yapar."
+            },
+            {
+                id: 50,
+                question: "CircularQueue'da kapasite dolu olup yeni eleman eklenmeye çalışılırsa ne olur?",
+                options: [
+                    { text: "Queue Overflow hatası oluşur", correct: true },
+                    { text: "Yeni dizi oluşturulur", correct: false },
+                    { text: "En eski eleman silinir", correct: false },
+                    { text: "Hiçbir şey olmaz", correct: false },
+                    { text: "Boyut otomatik artar", correct: false }
+                ],
+                correctAnswer: "Queue Overflow hatası oluşur",
+                explanation: "Dolu circular queue'ya eleman eklenmeye çalışılırsa overflow hatası oluşur."
+            },
+
+            // Ağaçlar (Trees) (10 soru)
+            {
+                id: 51,
+                question: "Ağaç (Tree) veri yapısı nedir?",
+                options: [
+                    { text: "Hiyerarşik yapı ile bağlantılı düğümlerden oluşan yapı", correct: true },
+                    { text: "Doğrusal bağlantılı düğümler", correct: false },
+                    { text: "Daire şeklinde bağlı yapı", correct: false },
+                    { text: "Rastgele bağlantılar", correct: false },
+                    { text: "Sıralanmış dizi", correct: false }
+                ],
+                correctAnswer: "Hiyerarşik yapı ile bağlantılı düğümlerden oluşan yapı",
+                explanation: "Ağaç, kök düğümden başlayan hiyerarşik yapı ile alt düğümlere bağlanan yapıdır."
+            },
+            {
+                id: 52,
+                question: "İkili Ağaç (Binary Tree) de her düğüm maksimum kaç çocuk düğüme sahip olabilir?",
+                options: [
+                    { text: "2", correct: true },
+                    { text: "1", correct: false },
+                    { text: "3", correct: false },
+                    { text: "4", correct: false },
+                    { text: "Sınırsız", correct: false }
+                ],
+                correctAnswer: "2",
+                explanation: "Binary Tree'de her düğüm maksimum 2 çocuk düğüme (sol ve sağ) sahip olabilir."
+            },
+            {
+                id: 53,
+                question: "Dengeli ikili ağaç (Balanced Binary Tree) nedir?",
+                options: [
+                    { text: "Sol ve sağ alt ağaçların yüksekliği approximately eşit", correct: true },
+                    { text: "Tamamen düz ağaç", correct: false },
+                    { text: "Tüm düğümler aynı seviyede", correct: false },
+                    { text: "Hiç dengeleme olmayan ağaç", correct: false },
+                    { text: "Doğrusal bağlantı", correct: false }
+                ],
+                correctAnswer: "Sol ve sağ alt ağaçların yüksekliği approximately eşit",
+                explanation: "Balanced tree, her düğümde sol ve sağ alt ağaçların yüksekliği çok farklı olmayan ağaçtır."
+            },
+            {
+                id: 54,
+                question: "İkili Arama Ağacı (Binary Search Tree - BST) nedir?",
+                options: [
+                    { text: "Sol çocuk < ebeveyn < sağ çocuk özelliği olan ağaç", correct: true },
+                    { text: "Tamamen rastgele sıralanmış ağaç", correct: false },
+                    { text: "Her elemanın aynı olduğu ağaç", correct: false },
+                    { text: "Denge gerektirmeyen ağaç", correct: false },
+                    { text: "Yalnızca bir çocuğa sahip ağaç", correct: false }
+                ],
+                correctAnswer: "Sol çocuk < ebeveyn < sağ çocuk özelliği olan ağaç",
+                explanation: "BST, left child < parent < right child özelliğini sağlayan ağaçtır."
+            },
+            {
+                id: 55,
+                question: "Ağaçta In-order traversal sırası nedir?",
+                options: [
+                    { text: "Sol alt-ağaç, Düğüm, Sağ alt-ağaç", correct: true },
+                    { text: "Düğüm, Sol alt-ağaç, Sağ alt-ağaç", correct: false },
+                    { text: "Sol alt-ağaç, Sağ alt-ağaç, Düğüm", correct: false },
+                    { text: "Rasga yoldurma", correct: false },
+                    { text: "Sağ alt-ağaç, Düğüm, Sol alt-ağaç", correct: false }
+                ],
+                correctAnswer: "Sol alt-ağaç, Düğüm, Sağ alt-ağaç",
+                explanation: "In-order (LNR) traversal: Left - Node - Right sırası ile yapılır."
+            },
+            {
+                id: 56,
+                question: "Ağaçta Pre-order traversal sırası ne dir?",
+                options: [
+                    { text: "Düğüm, Sol alt-ağaç, Sağ alt-ağaç", correct: true },
+                    { text: "Sol alt-ağaç, Düğüm, Sağ alt-ağaç", correct: false },
+                    { text: "Sol alt-ağaç, Sağ alt-ağaç, Düğüm", correct: false },
+                    { text: "Sağ alt-ağaç, Düğüm, Sol alt-ağaç", correct: false },
+                    { text: "Rastgele sıra", correct: false }
+                ],
+                correctAnswer: "Düğüm, Sol alt-ağaç, Sağ alt-ağaç",
+                explanation: "Pre-order (NLR) traversal: Node - Left - Right sırası ile yapılır."
+            },
+            {
+                id: 57,
+                question: "Ağaçta Post-order traversal sırası nedir?",
+                options: [
+                    { text: "Sol alt-ağaç, Sağ alt-ağaç, Düğüm", correct: true },
+                    { text: "Düğüm, Sol alt-ağaç, Sağ alt-ağaç", correct: false },
+                    { text: "Sol alt-ağaç, Düğüm, Sağ alt-ağaç", correct: false },
+                    { text: "Sağ alt-ağaç, Düğüm, Sol alt-ağaç", correct: false },
+                    { text: "Rastgele sıra", correct: false }
+                ],
+                correctAnswer: "Sol alt-ağaç, Sağ alt-ağaç, Düğüm",
+                explanation: "Post-order (LRN) traversal: Left - Right - Node sırası ile yapılır."
+            },
+            {
+                id: 58,
+                question: "AVL Ağacı nedir?",
+                options: [
+                    { text: "Dengeli ikili arama ağacı (her düğümde yükseklik farkı ≤ 1)", correct: true },
+                    { text: "Dengesiz ağaç", correct: false },
+                    { text: "Hiç dengeleme olmayan ağaç", correct: false },
+                    { text: "Grafik yapısı", correct: false },
+                    { text: "Doğrusal yapı", correct: false }
+                ],
+                correctAnswer: "Dengeli ikili arama ağacı (her düğümde yükseklik farkı ≤ 1)",
+                explanation: "AVL ağacı, her düğümde sol ve sağ alt yüksekliğin farkı 1'den az olan ağaçtır."
+            },
+            {
+                id: 59,
+                question: "Red-Black Ağacı özellikleri arasında hangisi vardır?",
+                options: [
+                    { text: "Düğümler kırmızı veya siyah renkte, kök siyah", correct: true },
+                    { text: "Yalnızca mavi ve beyaz renkler", correct: false },
+                    { text: "İçinde kritik rengi olmayan ağaç", correct: false },
+                    { text: "Tamamen rastgele renkler", correct: false },
+                    { text: "Renklendirme yok", correct: false }
+                ],
+                correctAnswer: "Düğümler kırmızı veya siyah renkte, kök siyah",
+                explanation: "Red-Black Tree, kırmızı ve siyah renkli düğümlerin özel kuralları takip eder."
+            },
+            {
+                id: 60,
+                question: "Ağaç de yaprak düğümü (leaf node) nedir?",
+                options: [
+                    { text: "Hiç çocuğu olmayan düğüm", correct: true },
+                    { text: "Kök düğüm", correct: false },
+                    { text: "İç düğüm", correct: false },
+                    { text: "Tüm düğümler", correct: false },
+                    { text: "Tam dolu düğüm", correct: false }
+                ],
+                correctAnswer: "Hiç çocuğu olmayan düğüm",
+                explanation: "Yaprak düğümü (leaf node), hiçbir çocuğa sahip olmayan terminal düğümüdür."
+            },
+
+            // Graflar (10 sosta)
+            {
+                id: 61,
+                question: "Grafık (Graph) veri yapısı nedir?",
+                options: [
+                    { text: "Düğümler (vertices) ve kenarlardan (edges) oluşan yapı", correct: true },
+                    { text: "Sadece doğrusal bağlantılar", correct: false },
+                    { text: "Ağaç yapısı", correct: false },
+                    { text: "Dizi yapısı", correct: false },
+                    { text: "Kuyruk yapısı", correct: false }
+                ],
+                correctAnswer: "Düğümler (vertices) ve kenarlardan (edges) oluşan yapı",
+                explanation: "Grafik, düğümler ve aralarındaki bağlantıların (kenarlar) oluşturduğu yapıdır."
+            },
+            {
+                id: 62,
+                question: "Yönsüz grafık (Undirected Graph) nedir?",
+                options: [
+                    { text: "Kenarların yönü olmayan grafık", correct: true },
+                    { text: "Kenarların yönü olan grafık", correct: false },
+                    { text: "Doğrusal grafık", correct: false },
+                    { text: "Ağaç yapısı", correct: false },
+                    { text: "Daire şeklinde grafık", correct: false }
+                ],
+                correctAnswer: "Kenarların yönü olmayan grafık",
+                explanation: "Undirected graph, kenarların yönüne kaymaksızın bidirectional bağlantıdır."
+            },
+            {
+                id: 63,
+                question: "Yönlü grafık (Directed Graph) nedir?",
+                options: [
+                    { text: "Kenarların yönü olan grafık", correct: true },
+                    { text: "Kenarların yönü olmayan grafık", correct: false },
+                    { text: "Ağaç yapısı", correct: false },
+                    { text: "Dizi yapısı", correct: false },
+                    { text: "Bağlantılı liste", correct: false }
+                ],
+                correctAnswer: "Kenarların yönü olan grafık",
+                explanation: "Directed graph, kenarların yöne sahip olup bir düğümden diğerine gidişi belirtir."
+            },
+            {
+                id: 64,
+                question: "Düğümün derecesi (degree) nedir?",
+                options: [
+                    { text: "Düğüme bağlı kenarların sayısı", correct: true },
+                    { text: "Grafikteki toplam kenar sayısı", correct: false },
+                    { text: "Düğme'nin değeri", correct: false },
+                    { text: "Ağ ölçüsü", correct: false },
+                    { text: "Ağaç yüksekliği", correct: false }
+                ],
+                correctAnswer: "Düğüme bağlı kenarların sayısı",
+                explanation: "Degree, bir düğüme doğrudan bağlı kenarların toplam sayısıdır."
+            },
+            {
+                id: 65,
+                question: "Grafık taversal için DFS (Depth First Search) hangi veri yapısını kullanır?",
+                options: [
+                    { text: "Stack (Yığın)", correct: true },
+                    { text: "Queue (Kuyruk)", correct: false },
+                    { text: "Priority Queue", correct: false },
+                    { text: "Hash Table", correct: false },
+                    { text: "Dizi", correct: false }
+                ],
+                correctAnswer: "Stack (Yığın)",
+                explanation: "DFS, grafı cjüp cjüp gezdiğinde bir dalı en derin düzeye kadar gitmek için Stack kullanır."
+            },
+            {
+                id: 66,
+                question: "Grafık traversal için BFS (Breadth First Search) hangi veri yapısını kullanır?",
+                options: [
+                    { text: "Queue (Kuyruk)", correct: true },
+                    { text: "Stack", correct: false },
+                    { text: "Priority Queue", correct: false },
+                    { text: "Hash Table", correct: false },
+                    { text: "Bağlantılı liste", correct: false }
+                ],
+                correctAnswer: "Queue (Kuyruk)",
+                explanation: "BFS, grafı seviye seviye gezdiğinde Queue veri yapısı kullanır."
+            },
+            {
+                id: 67,
+                question: "Dijkstra algoritması ne sorunu çözer?",
+                options: [
+                    { text: "En kısa yol bulma (positive ağırlıklar)", correct: true },
+                    { text: "En uzun yol bulma", correct: false },
+                    { text: "Sıralama", correct: false },
+                    { text: "Arama yapma", correct: false },
+                    { text: "Tekrar bulmak", correct: false }
+                ],
+                correctAnswer: "En kısa yol bulma (positive ağırlıklar)",
+                explanation: "Dijkstra, pozitif ağırlıklı grafıkta kaynak düğümden diğer düğümlere en kısa yolu bulur."
+            },
+            {
+                id: 68,
+                question: "Bellman-Ford algoritması Dijkstra'dan ne zaman tercih edilir?",
+                options: [
+                    { text: "Negatif ağırlıklı kenarlar varsa", correct: true },
+                    { text: "Pozitif ağırlıklar varsa", correct: false },
+                    { text: "Dengesiz grafık", correct: false },
+                    { text: "Hiçbir fark yoksa", correct: false },
+                    { text: "Daha hızlı olduğu için", correct: false }
+                ],
+                correctAnswer: "Negatif ağırlıklı kenarlar varsa",
+                explanation: "Bellman-Ford, negatif ağırlıklı kenarları işleyebilir, Dijkstra tamam."
+            },
+            {
+                id: 69,
+                question: "Topolojik sıralama (Topological Sort) hangi grafıklar için geçerlidir?",
+                options: [
+                    { text: "Döngüsüz Yönlü Grafıklar (DAG)", correct: true },
+                    { text: "Yönsüz grafıklar", correct: false },
+                    { text: "Döngülü grafıklar", correct: false },
+                    { text: "Ağaçlar", correct: false },
+                    { text: "Tüm grafıklar", correct: false }
+                ],
+                correctAnswer: "Döngüsüz Yönlü Grafıklar (DAG)",
+                explanation: "Topological sort, döngüsüz yönlü grafıklar (DAG) için uygulanır."
+            },
+            {
+                id: 70,
+                question: "Grafiklerde bağlanabilirlik (connectivity) ne anlama gelir?",
+                options: [
+                    { text: "Herhangi iki düğüm arasında bir yol var mı?", correct: true },
+                    { text: "Grafın toplam kenar sayısı", correct: false },
+                    { text: "Düğümlerin toplam sayısı", correct: false },
+                    { text: "Grafın renggi", correct: false },
+                    { text: "Grafın boyutu", correct: false }
+                ],
+                correctAnswer: "Herhangi iki düğüm arasında bir yol var mı?",
+                explanation: "Connectivity, grafikteki herhangi iki düğüm arasında bir yol olup olmadığını kontrol eder."
+            },
+
+            // Hash Table (10 soru)
+            {
+                id: 71,
+                question: "Hash Tablosu (Hash Table) nedir?",
+                options: [
+                    { text: "Hash fonksiyonu kullanarak anahtarıyla (key) veri saklayan yapı", correct: true },
+                    { text: "Sıralanmış dizi", correct: false },
+                    { text: "Bağlantılı liste", correct: false },
+                    { text: "Ağaç yapısı", correct: false },
+                    { text: "Kuyruk yapısı", correct: false }
+                ],
+                correctAnswer: "Hash fonksiyonu kullanarak anahtarıyla (key) veri saklayan yapı",
+                explanation: "Hash table, hash fonksiyonu ile anahtarları indekslere dönüştürerek O(1) erişim sağlar."
+            },
+            {
+                id: 72,
+                question: "Hash fonksiyonu ne olmalıdır?",
+                options: [
+                    { text: "Hızlı hesaplanabilir ve üniform dağıtım sağlayan fonksiyon", correct: true },
+                    { text: "Yavaş ve karışık fonksiyon", correct: false },
+                    { text: "Sabit sonuç veren fonksiyon", correct: false },
+                    { text: "Rastgele sonuç veren", correct: false },
+                    { text: "Geriye gidilebilir fonksiyon", correct: false }
+                ],
+                correctAnswer: "Hızlı hesaplanabilir ve üniform dağıtım sağlayan fonksiyon",
+                explanation: "İyi hash fonksiyonu hızlı, deterministic ve çarpışmaları minimize etmelidir."
+            },
+            {
+                id: 73,
+                question: "Hash çarpışması (collision) nedir?",
+                options: [
+                    { text: "İki farklı anahtar aynı hash değerine sahip", correct: true },
+                    { text: "Hash tablosu dolması", correct: false },
+                    { text: "Bellek sorunu", correct: false },
+                    { text: "Hiçbir şey", correct: false },
+                    { text: "İç hesaplama hatası", correct: false }
+                ],
+                correctAnswer: "İki farklı anahtar aynı hash değerine sahip",
+                explanation: "Collision, iki farklı verinin aynı hash değerine sahip olmasıdır."
+            },
+            {
+                id: 74,
+                question: "Çarpışma çözme yöntemi olarak 'Açık Adresle' (Open Addressing) nedir?",
+                options: [
+                    { text: "Çarpışan veri için hash tablosunda başka yeri bulmak", correct: true },
+                    { text: "Bağlantılı liste kullanmak", correct: false },
+                    { text: "Veriyi silmek", correct: false },
+                    { text: "Hatasız fonksiyon kullanmak", correct: false },
+                    { text: "Yeni tablo oluşturmak", correct: false }
+                ],
+                correctAnswer: "Çarpışan veri için hash tablosunda başka yeri bulmak",
+                explanation: "Open addressing, çarpışma durumunda hash tablosunda başka bir boş yeri bulup yerleştirir."
+            },
+            {
+                id: 75,
+                question: "Çarpışma çözme yöntemi olarak 'Zincirle' (Chaining) nedir?",
+                options: [
+                    { text: "Her indeks için bağlantılı liste tutarak çarpışan verileri sakla", correct: true },
+                    { text: "Tabloyu büyültmek", correct: false },
+                    { text: "Veriyi başka yere koymak", correct: false },
+                    { text: "Hibrit kullanmak", correct: false },
+                    { text: "Veriyi silmek", correct: false }
+                ],
+                correctAnswer: "Her indeks için bağlantılı liste tutarak çarpışan verileri sakla",
+                explanation: "Chaining, her indekste bağlantılı liste tutup çarpışan verileri zincir olarak saklar."
+            },
+            {
+                id: 76,
+                question: "Load Factor nedir?",
+                options: [
+                    { text: "Saklanan eleman sayısı / Tablo boyutu", correct: true },
+                    { text: "Tablo boyutu / Eleman sayısı", correct: false },
+                    { text: "Hash fonksiyonunun hızı", correct: false },
+                    { text: "Bellek yüzdesi", correct: false },
+                    { text: "CPU kullanımı", correct: false }
+                ],
+                correctAnswer: "Saklanan eleman sayısı / Tablo boyutu",
+                explanation: "Load Factor, hash tablosunun doluluk oranı olup sırasında rehashing gerekebilir."
+            },
+            {
+                id: 77,
+                question: "Rehashing (Rehash) nedir?",
+                options: [
+                    { text: "Load factor yüksekse yeni büyük tablo oluşturup verileri yeniden hash etme", correct: true },
+                    { text: "Tabloyu küçültme", correct: false },
+                    { text: "Veri silme", correct: false },
+                    { text: "Tablo boşaltma", correct: false },
+                    { text: "Çarpışma çözme", correct: false }
+                ],
+                correctAnswer: "Load factor yüksekse yeni büyük tablo oluşturup verileri yeniden hash etme",
+                explanation: "Rehashing, load factor yüksek olunca yeni tabulada verileri redistibute eder."
+            },
+            {
+                id: 78,
+                question: "Hash Tabloda arama işleminin ideal zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(1)", correct: true },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n log n)", correct: false }
+                ],
+                correctAnswer: "O(1)",
+                explanation: "İyi hash tablosu O(1) ortalama zaman karmaşıklığında arama sağlar."
+            },
+            {
+                id: 79,
+                question: "HashMap ve TreeMap arasındaki fark nedir?",
+                options: [
+                    { text: "HashMap O(1), TreeMap O(log n) zaman verir; TreeMap sıralı", correct: true },
+                    { text: "İkisi de aynı", correct: false },
+                    { text: "TreeMap daha hızlı", correct: false },
+                    { text: "HashMap sıralı", correct: false },
+                    { text: "Fark yoktur", correct: false }
+                ],
+                correctAnswer: "HashMap O(1), TreeMap O(log n) zaman verir; TreeMap sıralı",
+                explanation: "HashMap hash kullanıp O(1) verir, TreeMap serigraf ağacı kullanıp O(log n) verir."
+            },
+            {
+                id: 80,
+                question: "Mükerrer anahtarlar (Duplicate keys) hash tablosunda mümkün mü?",
+                options: [
+                    { text: "Hayır, anahtarlar unique olmalı", correct: true },
+                    { text: "Evet, istediğimiz kadar", correct: false },
+                    { text: "Bazen mümkün", correct: false },
+                    { text: "Tasarıma bağlı", correct: false },
+                    { text: "Dinamik olarak", correct: false }
+                ],
+                correctAnswer: "Hayır, anahtarlar unique olmalı",
+                explanation: "Hash tablosunda anahtarlar unique olmalı, mükerrer anahtarlar değeri yener."
+            },
+
+            // Sıralama Algoritmaları (10 soru)
+            {
+                id: 81,
+                question: "Kabarcık Sıralama (Bubble Sort) zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(n²)", correct: true },
+                    { text: "O(n log n)", correct: false },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(2^n)", correct: false }
+                ],
+                correctAnswer: "O(n²)",
+                explanation: "Bubble Sort en kötü durumda O(n²) zaman karmaşıklığına sahiptir."
+            },
+            {
+                id: 82,
+                question: "Hızlı Sıralama (Quick Sort) ortalama zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(n log n)", correct: true },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(2^n)", correct: false }
+                ],
+                correctAnswer: "O(n log n)",
+                explanation: "Quick Sort ortalama durumda O(n log n) zaman karmaşıklığına sahiptir."
+            },
+            {
+                id: 83,
+                question: "Birleştirme Sıralaması (Merge Sort) zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(n log n) - her durumda", correct: true },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n!)", correct: false }
+                ],
+                correctAnswer: "O(n log n) - her durumda",
+                explanation: "Merge Sort her durumda O(n log n) zaman karmaşıklığına sahiptir."
+            },
+            {
+                id: 84,
+                question: "Heap Sort zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(n log n)", correct: true },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(2^n)", correct: false }
+                ],
+                correctAnswer: "O(n log n)",
+                explanation: "Heap Sort her durumda O(n log n) zaman karmaşıklığına sahiptir."
+            },
+            {
+                id: 85,
+                question: "İçinde Sıralama (Insertion Sort) nedir?",
+                options: [
+                    { text: "Her elemanı sıralı kısmına uygun yere yapıştıran algoritma", correct: true },
+                    { text: "Elemanları rastgele karıştıran algoritma", correct: false },
+                    { text: "En hızlı sıralama algoritması", correct: false },
+                    { text: "Hiçbir zaman kullanılmayan", correct: false },
+                    { text: "Paralel sıralama", correct: false }
+                ],
+                correctAnswer: "Her elemanı sıralı kısmına uygun yere yapıştıran algoritma",
+                explanation: "Insertion Sort, her elemanı sıralanmış bölüme doğru konuma koyar"
+            },
+            {
+                id: 86,
+                question: "Seçme Sıralaması (Selection Sort) nedir?",
+                options: [
+                    { text: "Minimum/maksimum bulur ve başa koy, tekrarla", correct: true },
+                    { text: "Komşularını karşılaştırır", correct: false },
+                    { text: "Böl ve fethet yaklaşımı", correct: false },
+                    { text: "Rastgele sırala", correct: false },
+                    { text: "Heap yapısı kullan", correct: false }
+                ],
+                correctAnswer: "Minimum/maksimum bulur ve başa koy, tekrarla",
+                explanation: "Selection Sort, her iterasyonda minimum buluveya başa koyarak sıralar."
+            },
+            {
+                id: 87,
+                question: "Sıralama algoritması stabil (stable) demektir?",
+                options: [
+                    { text: "Eşit elemanların orijinal sırası korunur", correct: true },
+                    { text: "Algoritma hiçbir zaman çökmez", correct: false },
+                    { text: "Tüm veriler sırasıyla işlenir", correct: false },
+                    { text: "Depolama alanı sabit", correct: false },
+                    { text: "Hiçbir karşılaştırma olmaz", correct: false }
+                ],
+                correctAnswer: "Eşit elemanların orijinal sırası korunur",
+                explanation: "Stable sort, eşit değerlerin orijinal göreceli sırasını korur."
+            },
+            {
+                id: 88,
+                question: "Sayma Sıralaması (Counting Sort) hangi durumda kullanılır?",
+                options: [
+                    { text: "Sayılar belirli aralıkta ve tekrar sayısı azsa", correct: true },
+                    { text: "Her zaman en iyi", correct: false },
+                    { text: "Ondalıklar sıralarken", correct: false },
+                    { text: "Hiçbir zaman kullanılmaz", correct: false },
+                    { text: "Sadece büyük veri setleri", correct: false }
+                ],
+                correctAnswer: "Sayılar belirli aralıkta ve tekrar sayısı azsa",
+                explanation: "Counting sort, sınırlı aralık sayılarında O(n+k) zamanda etkili olur."
+            },
+            {
+                id: 89,
+                question: "Radix Sort hangi verileri sıralamak için uygundur?",
+                options: [
+                    { text: "Sayılar veya sabit uzunluk stringler", correct: true },
+                    { text: "Rastgele nesneler", correct: false },
+                    { text: "Belgeleri", correct: false },
+                    { text: "Yalnızca küçük veri", correct: false },
+                    { text: "Hiçbir veri", correct: false }
+                ],
+                correctAnswer: "Sayılar veya sabit uzunluk stringler",
+                explanation: "Radix sort, sayıları veya eşit uzunluk stringleri basamak/karakter bazında sıralar."
+            },
+            {
+                id: 90,
+                question: "Aşağıdakilerden hangisi O(1) uzay karmaşıklığı ile çalışır?",
+                options: [
+                    { text: "Bubble Sort", correct: true },
+                    { text: "Merge Sort", correct: false },
+                    { text: "Counting Sort", correct: false },
+                    { text: "Radix Sort", correct: false },
+                    { text: "Quick Sort (worst case)", correct: false }
+                ],
+                correctAnswer: "Bubble Sort",
+                explanation: "Bubble sort yerinde (in-place) sıralama yapıp O(1) ek alan gerektirir."
+            },
+
+            // Arama Algoritmaları (10 soru)
+            {
+                id: 91,
+                question: "Doğrusal Arama (Linear Search) zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(n)", correct: true },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(1)", correct: false },
+                    { text: "O(n log n)", correct: false },
+                    { text: "O(n²)", correct: false }
+                ],
+                correctAnswer: "O(n)",
+                explanation: "Linear search en kötü durumda tüm n elemanı kontrol etmesi gerekir."
+            },
+            {
+                id: 92,
+                question: "İkili Arama (Binary Search) en az kaç kez karşılaştırma gerekir?",
+                options: [
+                    { text: "O(log n)", correct: true },
+                    { text: "O(n)", correct: false },
+                    { text: "O(1)", correct: false },
+                    { text: "O(n log n)", correct: false },
+                    { text: "O(2^n)", correct: false }
+                ],
+                correctAnswer: "O(log n)",
+                explanation: "Binary search, sıralanmış dizi ortasından başlayarak halving yapıp O(log n) karşılaştırır."
+            },
+            {
+                id: 93,
+                question: "Jump Search zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(√n)", correct: true },
+                    { text: "O(n)", correct: false },
+                    { text: "O(log n)", correct: false },
+                    { text: "O(n²)", correct: false },
+                    { text: "O(n log n)", correct: false }
+                ],
+                correctAnswer: "O(√n)",
+                explanation: "Jump search √n uzunluğunda adımlarla ilerleyip O(√n) zaman karmaşıklığına sahip."
+            },
+            {
+                id: 94,
+                question: "Interpolation Search hangi durumda etkili olur?",
+                options: [
+                    { text: "Veriler tekdüze (uniform) dağıtılmışsa", correct: true },
+                    { text: "Hiçbir koşulda", correct: false },
+                    { text: "Rastgele dağılmışsa", correct: false },
+                    { text: "Sıralanmamışsa", correct: false },
+                    { text: "Çok büyük veri", correct: false }
+                ],
+                correctAnswer: "Veriler tekdüze (uniform) dağıtılmışsa",
+                explanation: "Interpolation search tekdüze dağıtımlı verilerde O(log log n) de verebilir."
+            },
+            {
+                id: 95,
+                question: "Ternary Search zaman karmaşıklığı nedir?",
+                options: [
+                    { text: "O(log n)", correct: true },
+                    { text: "O(n)", correct: false },
+                    { text: "O(√n)", correct: false },
+                    { text: "O(n log n)", correct: false },
+                    { text: "O(1)", correct: false }
+                ],
+                correctAnswer: "O(log n)",
+                explanation: "Ternary search üçe bölerek arama yapıp O(log n / log 3) ≈ O(log n) karmaşıklığa sahip."
+            },
+            {
+                id: 96,
+                question: "Eksponensiyel Arama (Exponential Search) nedir?",
+                options: [
+                    { text: "2^i adımlarla nerede olduğunu bulup binary search yapan arama", correct: true },
+                    { text: "Tamamen rastgele arama", correct: false },
+                    { text: "n² karşılaştırması", correct: false },
+                    { text: "Sınırsız arama", correct: false },
+                    { text: "Hiçbir şey", correct: false }
+                ],
+                correctAnswer: "2^i adımlarla nerede olduğunu bulup binary search yapan arama",
+                explanation: "Exponential search ilk olarak 1, 2, 4, 8... adımlarla aralık bulur sonra binary search yapar."
+            },
+            {
+                id: 97,
+                question: "Fibonacci Arama hangi veri yapısı ile çalışır?",
+                options: [
+                    { text: "Fibonacci sayılarını bölen noktalar olarak kullanır", correct: true },
+                    { text: "Fibonacci veri yapısı (fibonacci tree)", correct: false },
+                    { text: "Hash table", correct: false },
+                    { text: "Graph", correct: false },
+                    { text: "Stack", correct: false }
+                ],
+                correctAnswer: "Fibonacci sayılarını bölen noktalar olarak kullanır",
+                explanation: "Fibonacci search Fibonacci sayılarını bölünış noktaları olarak kullanarak binary search'e benzer çalışır."
+            },
+            {
+                id: 98,
+                question: "Sıralanmamış dizide arama için en hızlı algoritma hangisidir?",
+                options: [
+                    { text: "Linear Search - O(n)", correct: true },
+                    { text: "Binary Search", correct: false },
+                    { text: "Jump Search", correct: false },
+                    { text: "Interpolation", correct: false },
+                    { text: "Exponential", correct: false }
+                ],
+                correctAnswer: "Linear Search - O(n)",
+                explanation: "Sıralanmamış dizide tüm elemanları kontrol etmek zorunlu, Linear Search O(n) ile en iyisidir."
+            },
+            {
+                id: 99,
+                question: "Binary Search uygulanabilmesi için veri şartı nedir?",
+                options: [
+                    { text: "Veri sıralanmış olmalı", correct: true },
+                    { text: "Veri hash edilen olmalı", correct: false },
+                    { text: "Veri ağaç yapısı olmalı", correct: false },
+                    { text: "Hiçbir şart yok", correct: false },
+                    { text: "Sürekli güncellenmeli", correct: false }
+                ],
+                correctAnswer: "Veri sıralanmış olmalı",
+                explanation: "Binary search algoritması geçerli olması için verinin sıralanmış olması kıtıldır."
+            },
+            {
+                id: 100,
+                question: "Hash Tablosu arama vs Binary Search karşılaştırması doğru hangisidir?",
+                options: [
+                    { text: "Hash O(1) avg, Binary O(log n); Hash daha hızlı ama çarpışma riski", correct: true },
+                    { text: "Binary her zaman daha hızlı", correct: false },
+                    { text: "Hash her zaman daha hızlı", correct: false },
+                    { text: "Hiçbir fark yoktur", correct: false },
+                    { text: "Hash sadece sayılar için", correct: false }
+                ],
+                correctAnswer: "Hash O(1) avg, Binary O(log n); Hash daha hızlı ama çarpışma riski",
+                explanation: "Hash table ortalama O(1), Binary search O(log n) fakat hash çarpışma sorunu var."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = new Array(questions.length).fill(-1);
+        let answered = new Map();
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('questionNum').textContent = `Soru ${currentQuestion + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('questionInfo').textContent = `Soru ${currentQuestion + 1} / ${questions.length}`;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option';
+                button.textContent = String.fromCharCode(65 + index) + ') ' + option.text;
+                button.onclick = () => selectOption(button, index, option.correct, question.correctAnswer, question.explanation);
+                container.appendChild(button);
+            });
+
+            updateProgress();
+            document.getElementById('answerFeedback').className = 'answer-feedback';
+            document.getElementById('answerFeedback').innerHTML = '';
+
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('submitBtn').style.display = 'block';
+            } else {
+                document.getElementById('nextBtn').style.display = 'block';
+                document.getElementById('submitBtn').style.display = 'none';
+            }
+        }
+
+        function selectOption(button, index, isCorrect, correctAnswer, explanation) {
+            if (answered.has(currentQuestion)) {
+                return;
+            }
+
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => opt.style.pointerEvents = 'none');
+
+            const feedback = document.getElementById('answerFeedback');
+
+            if (isCorrect) {
+                button.classList.add('correct');
+                feedback.classList.add('correct');
+                feedback.innerHTML = '<strong>✓ Doğru Cevap!</strong>';
+                score++;
+                answered.set(currentQuestion, true);
+            } else {
+                button.classList.add('incorrect');
+                feedback.classList.add('incorrect');
+                feedback.innerHTML = `<strong>✗ Yanlış Cevap!</strong><div class="correct-answer"><strong>Doğru Cevap:</strong> ${correctAnswer}<br><strong>Açıklama:</strong> ${explanation}</div>`;
+                answered.set(currentQuestion, false);
+            }
+
+            document.getElementById('scoreInfo').textContent = `Doğru: ${score}`;
+
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    document.getElementById('nextBtn').disabled = false;
+                } else {
+                    document.getElementById('submitBtn').disabled = false;
+                }
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            if (answered.has(currentQuestion)) {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    loadQuestion();
+                }
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+        }
+
+        function finishTest() {
+            const testContainer = document.getElementById('testContainer');
+            testContainer.style.display = 'none';
+            document.getElementById('results').classList.add('show');
+
+            const percentage = (score / questions.length) * 100;
+            document.getElementById('finalScore').textContent = score + ' / ' + questions.length;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '🌟 Harika! Veri Yapılarını çok iyi öğrenmişsin!';
+            } else if (percentage >= 80) {
+                message = '👍 Çok iyi! Konuları iyi anlamışsın!';
+            } else if (percentage >= 70) {
+                message = '👌 Ortalama başarılı! Biraz daha çalış!';
+            } else if (percentage >= 60) {
+                message = '📚 Konuları pekiştirmen gerekiyor!';
+            } else {
+                message = '💪 Daha çok çalışman gerekiyor, başarılar dileriz!';
+            }
+
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('scoreDetails').innerHTML = `%${percentage.toFixed(2)} Başarı Oranı<br>Toplam Soru: ${questions.length}<br>Doğru Cevap: ${score}<br>Yanlış Cevap: ${questions.length - score}`;
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
